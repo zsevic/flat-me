@@ -6,10 +6,6 @@ export const getApartmentList = async (filters) => {
       params: filters,
     });
 
-    const resultLimit = 1;
-    if (apartmentList.data.data.length > resultLimit) {
-      apartmentList.data.data.length = resultLimit;
-    }
     return apartmentList.data;
   } catch (error) {
     console.error(error);

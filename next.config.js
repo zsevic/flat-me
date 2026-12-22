@@ -15,6 +15,7 @@ const moduleExports = withAntdLess({
       "img.cityexpert.rs",
       "cityexpert.rs",
       "resizer.4zida.rs",
+      "resizer2.4zida.rs",
       "www.4zida.rs",
       "img.halooglasi.com",
       "www.halooglasi.com",

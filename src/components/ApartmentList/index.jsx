@@ -2,7 +2,7 @@ import { Avatar, Button, Card, Empty, Image, List, Row, Skeleton } from "antd";
 import Link from "next/link";
 import React, { useEffect, useRef } from "react";
 import { CgPlayListAdd } from "react-icons/cg";
-import { FaGooglePlay, FaMapMarkedAlt } from "react-icons/fa";
+import { FaMapMarkedAlt } from "react-icons/fa";
 import { GiMoneyStack, GiSofa, GiStairs } from "react-icons/gi";
 import { MdLocationOn } from "react-icons/md";
 import {
@@ -15,12 +15,17 @@ import { advertiserTypesMap } from "constants/advertiser-types";
 import {
   APARTMENT_CARD_LOCALE,
   APARTMENT_LIST_LOADER_TEXT,
-  GOOGLE_PLAY_STORE_URL,
   LOGO_ENCODED,
   LOGO_URL,
   NO_RESULTS_TEXT,
+  PAGE_SIZE,
   PROVIDER_LOGO_URLS,
 } from "constants/config";
+import {
+  APPEND_APARTMENT_LIST,
+  SET_LOADING_APARTMENT_LIST,
+} from "context/constants";
+import * as apartmentsService from "services/apartments";
 import { furnishedMap } from "constants/furnished";
 import { structuresMap } from "constants/structures";
 import { useAppContext } from "context";
@@ -33,7 +38,7 @@ import { getAddressValue, handleFloor } from "./utils";
 const { Meta } = Card;
 
 export const ApartmentList = () => {
-  const { state } = useAppContext();
+  const { state, dispatch } = useAppContext();
   const listRef = useRef();
 
   useEffect(() => {
@@ -42,31 +47,37 @@ export const ApartmentList = () => {
     });
   }, []);
 
-  const handleRedirectionToStore = () => {
-    const eventName = `download-play-store-app-listing-${state?.filters?.rentOrSale}`;
-    trackEvent(eventName, eventName);
+  const handleLoadMore = async () => {
+    dispatch({
+      type: SET_LOADING_APARTMENT_LIST,
+      payload: { isLoadingApartmentList: true },
+    });
+    const { data, pageInfo } = await apartmentsService.getApartmentList({
+      ...state.filters,
+      limitPerPage: PAGE_SIZE,
+      cursor: state.apartmentListEndCursor,
+    });
+    dispatch({
+      type: APPEND_APARTMENT_LIST,
+      payload: {
+        apartmentList: data,
+        apartmentListHasNextPage: pageInfo.hasNextPage,
+        apartmentListEndCursor: pageInfo.endCursor,
+      },
+    });
+    dispatch({
+      type: SET_LOADING_APARTMENT_LIST,
+      payload: { isLoadingApartmentList: false },
+    });
+    trackEvent("search", "load-more");
   };
 
   const loadMore = !state.isLoadingApartmentList &&
-    state.apartmentList.length && (
-      <Row justify="center">
-        <Link href={GOOGLE_PLAY_STORE_URL}>
-          <Button
-            type="primary"
-            onClick={handleRedirectionToStore}
-            size="large"
-            className="w-3/4 md:w-1/2 xl:w-1/3"
-            icon={<FaGooglePlay className="inline mb-1 mr-1" />}
-            style={{
-              whiteSpace: "normal",
-              height: "auto",
-            }}
-          >
-            <div className="inline">
-              Za više rezultata instalirajte FlatMe Premium aplikaciju
-            </div>
-          </Button>
-        </Link>
+    state.apartmentListHasNextPage && (
+      <Row justify="center" className="mt-3">
+        <Button onClick={handleLoadMore} size="large">
+          Pretraži još
+        </Button>
       </Row>
     );
 

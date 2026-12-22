@@ -42,6 +42,15 @@ module.exports = {
     "react/jsx-fragments": "off",
     "react/jsx-props-no-spreading": "warn",
   },
+  overrides: [
+    {
+      // the rule checks for "/_document" and misfires on Windows paths
+      files: ["src/pages/_document.jsx"],
+      rules: {
+        "@next/next/no-document-import-in-page": "off",
+      },
+    },
+  ],
   settings: {
     "import/resolver": {
       node: {

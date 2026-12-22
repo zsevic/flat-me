@@ -1,12 +1,10 @@
 import React from "react";
 import Sticky from "react-stickynode";
-import { Box, Container, Link } from "theme-ui";
-import { InstallableButton } from "../button/installable";
+import { Box, Button, Container, Link } from "theme-ui";
+import { APP_RELATIVE_URL, CTA_TEXT } from "constants/config";
+import { trackEvent } from "utils/analytics";
 
 const styles = {
-  button: {
-    display: ["flex"],
-  },
   headerWrapper: {
     backgroundColor: "transparent",
     ".is-sticky": {
@@ -74,7 +72,17 @@ export const Header = () => {
           <Container>
             <Box sx={styles.headerInner}>
               <Link href="/">FlatMe</Link>
-              <InstallableButton sx={styles.button} buttonId="header" />
+              <Link href={APP_RELATIVE_URL}>
+                <Button
+                  sx={styles.joinNow}
+                  onClick={() =>
+                    trackEvent("find-apartment", "find-apartment-header")
+                  }
+                  aria-label={CTA_TEXT}
+                >
+                  {CTA_TEXT}
+                </Button>
+              </Link>
             </Box>
           </Container>
         </Box>
